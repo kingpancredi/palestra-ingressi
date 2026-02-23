@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="description" content="Tracker ingressi palestra (carnet 100) - uso personale" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Palestra – Ingressi</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#111826;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --line:#1f2a3a;
+      --btn:#1f2a3a;
+      --btn2:#142033;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 700px at 50% -10%, #122038 0%, var(--bg) 55%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 22px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 6px 2px 12px;
+    }
+    header h1{
+      font-size: 18px;
+      margin:0;
+      letter-spacing:.2px;
+      font-weight:650;
+    }
+    header .pill{
+      font-size:12px;
+      color:var(--muted);
+      border:1px solid var(--line);
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(17,24,38,.5);
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(17,24,38,.95), rgba(17,24,38,.78));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin: 10px 0;
+    }
+    .remaining{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      align-items:end;
+      gap:12px;
+    }
+    .remaining .label{
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing:.4px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .remaining .num{
+      font-size: 54px;
+      font-weight: 800;
+      line-height: .95;
+    }
+    .remaining .sub{
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .badge{
+      height: fit-content;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 12px;
+      border:1px solid var(--line);
+      background: rgba(12,18,28,.55);
+      color: var(--muted);
+      text-align:right;
+      min-width: 118px;
+    }
+    .badge strong{color: var(--text); font-weight:700}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .btnrow{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top: 10px;
+    }
+    button{
+      width:100%;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, var(--btn), var(--btn2));
+      color: var(--text);
+      padding: 14px 12px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing:.2px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.25);
+      touch-action: manipulation;
+    }
+    button:active{transform: translateY(1px)}
+    button.primary{
+      border-color: rgba(34,197,94,.35);
+      background: linear-gradient(180deg, rgba(34,197,94,.18), rgba(20,32,51,.95));
+    }
+    button.danger{
+      border-color: rgba(239,68,68,.35);
+      background: linear-gradient(180deg, rgba(239,68,68,.16), rgba(20,32,51,.95));
+    }
+    button.ghost{
+      background: rgba(17,24,38,.25);
+      box-shadow:none;
+    }
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin: 10px 2px 8px;
+    }
+    .section-title h2{
+      margin:0;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing:.3px;
+      text-transform: uppercase;
+    }
+    .section-title .mini{
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: rgba(17,24,38,.35);
+      border-radius: 999px;
+      padding: 7px 10px;
+    }
+    ul{
+      list-style:none;
+      padding:0;
+      margin:0;
+    }
+    li{
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(31,42,58,.9);
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+    }
+    li:last-child{border-bottom:none}
+    .when{
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .note{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .right{
+      font-size: 12px;
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .toolbar{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    input[type="file"]{display:none}
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(17,24,38,.95);
+      border:1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease;
+    }
+    .toast.show{opacity:1}
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:end;
+      justify-content:center;
+      padding: 12px;
+    }
+    .modal-backdrop.show{display:flex}
+    .modal{
+      width:min(520px, 100%);
+      background: rgba(17,24,38,.98);
+      border:1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .modal h3{
+      margin: 4px 2px 10px;
+      font-size: 16px;
+    }
+    .modal p{
+      margin: 0 2px 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .field{
+      margin: 10px 2px;
+    }
+    .field label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input, .field textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background: rgba(12,18,28,.75);
+      color: var(--text);
+      padding: 12px 12px;
+      border-radius: 14px;
+      font-size: 15px;
+      outline:none;
+    }
+    .field textarea{min-height: 74px; resize: vertical}
+    .modal .actions{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .small{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:8px;
+    }
+    .lock{
+      position: fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 16px;
+      background: radial-gradient(1200px 700px at 50% -10%, #122038 0%, var(--bg) 55%);
+      z-index: 50;
+    }
+    .lock .card{max-width:520px; width:100%;}
+    .lock h2{margin:0 0 8px; font-size:18px}
+    .lock p{margin:0 0 12px; color:var(--muted); font-size:13px}
+  </style>
+</head>
+<body>
+  <div id="lock" class="lock" style="display:none;">
+    <div class="card">
+      <h2>Accesso</h2>
+      <p>Inserisci il PIN per aprire l’app.</p>
+      <div class="field">
+        <label for="pinInput">PIN</label>
+        <input id="pinInput" inputmode="numeric" autocomplete="one-time-code" type="password" placeholder="••••" />
+      </div>
+      <div class="actions">
+        <button class="primary" id="pinUnlockBtn">Sblocca</button>
+        <button class="ghost" id="pinResetBtn" title="Rimuove PIN e dati (richiede conferma)">Reset totale</button>
+      </div>
+      <div class="small">Nota: PIN locale (protezione base). Backup consigliato.</div>
+    </div>
+  </div>
+
+  <div class="wrap" id="app" style="display:none;">
+    <header>
+      <h1>Palestra – Ingressi</h1>
+      <div class="pill" id="installHint">PWA</div>
+    </header>
+
+    <div class="card">
+      <div class="remaining">
+        <div>
+          <div class="label">Ingressi rimanenti</div>
+          <div class="num" id="remainingNum">—</div>
+          <div class="sub" id="metaLine">—</div>
+        </div>
+        <div class="badge">
+          Iniziali: <strong id="initialCredits">100</strong><br/>
+          Usati: <strong id="usedCredits">0</strong>
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button class="primary" id="checkinBtn">Registra ingresso</button>
+        <button class="danger" id="undoBtn">Annulla ultimo</button>
+      </div>
+
+      <div class="toolbar">
+        <button class="ghost" id="backupBtn">Export</button>
+        <button class="ghost" id="importBtn">Import</button>
+        <button class="ghost" id="settingsBtn">Impostazioni</button>
+        <input id="importFile" type="file" accept="application/json" />
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>Storico</h2>
+      <div class="mini" id="historyCount">0</div>
+    </div>
+
+    <div class="card">
+      <ul id="historyList"></ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="modalTitle">Titolo</h3>
+      <p id="modalText">Testo</p>
+      <div id="modalBody"></div>
+      <div class="actions" id="modalActions"></div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   DB (IndexedDB)
+========================= */
+const DB_NAME = "gym_pass_db";
+const DB_VER  = 1;
+
+const STORES = {
+  settings: "settings",
+  checkins: "checkins"
+};
+
+function openDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORES.settings)) {
+        db.createObjectStore(STORES.settings, { keyPath: "key" });
+      }
+      if (!db.objectStoreNames.contains(STORES.checkins)) {
+        const store = db.createObjectStore(STORES.checkins, { keyPath: "id" });
+        store.createIndex("by_ts", "ts");
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function tx(db, storeName, mode="readonly"){
+  return db.transaction(storeName, mode).objectStore(storeName);
+}
+
+async function getSetting(db, key){
+  return new Promise(async (resolve, reject) => {
+    try{
+      const store = await tx(db, STORES.settings);
+      const req = store.get(key);
+      req.onsuccess = () => resolve(req.result?.value);
+      req.onerror = () => reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+async function setSetting(db, key, value){
+  return new Promise(async (resolve, reject) => {
+    try{
+      const store = await tx(db, STORES.settings, "readwrite");
+      const req = store.put({ key, value });
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+
+async function addCheckin(db, note=""){
+  const id = crypto.randomUUID();
+  const item = { id, ts: new Date().toISOString(), note: note || "" };
+  return new Promise(async (resolve, reject) => {
+    try{
+      const store = await tx(db, STORES.checkins, "readwrite");
+      const req = store.add(item);
+      req.onsuccess = () => resolve(item);
+      req.onerror = () => reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+
+async function getAllCheckins(db){
+  return new Promise(async (resolve, reject) => {
+    try{
+      const store = await tx(db, STORES.checkins);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const list = req.result || [];
+        // sort newest first
+        list.sort((a,b)=> (a.ts < b.ts ? 1 : -1));
+        resolve(list);
+      };
+      req.onerror = () => reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+
+async function deleteCheckin(db, id){
+  return new Promise(async (resolve, reject) => {
+    try{
+      const store = await tx(db, STORES.checkins, "readwrite");
+      const req = store.delete(id);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+
+async function clearAll(db){
+  await new Promise(async (resolve, reject) => {
+    const s = await tx(db, STORES.checkins, "readwrite");
+    const r = s.clear();
+    r.onsuccess = () => resolve(true);
+    r.onerror = () => reject(r.error);
+  });
+  await new Promise(async (resolve, reject) => {
+    const s = await tx(db, STORES.settings, "readwrite");
+    const r = s.clear();
+    r.onsuccess = () => resolve(true);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+/* =========================
+   PIN (hash SHA-256)
+========================= */
+async function sha256(str){
+  const enc = new TextEncoder().encode(str);
+  const buf = await crypto.subtle.digest("SHA-256", enc);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+/* =========================
+   UI helpers
+========================= */
+const el = (id)=>document.getElementById(id);
+const toastEl = el("toast");
+
+let db;
+let state = {
+  initialCredits: 100,
+  checkins: [],
+  pinHash: null
+};
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>toastEl.classList.remove("show"), 1800);
+}
+
+function fmtDate(iso){
+  const d = new Date(iso);
+  // IT locale
+  return new Intl.DateTimeFormat("it-IT", { weekday:"short", day:"2-digit", month:"short", year:"numeric" }).format(d);
+}
+function fmtTime(iso){
+  const d = new Date(iso);
+  return new Intl.DateTimeFormat("it-IT", { hour:"2-digit", minute:"2-digit" }).format(d);
+}
+
+function remaining(){
+  return Math.max(0, state.initialCredits - state.checkins.length);
+}
+
+function render(){
+  el("initialCredits").textContent = state.initialCredits;
+  el("usedCredits").textContent = state.checkins.length;
+  el("remainingNum").textContent = remaining();
+
+  const last = state.checkins[0];
+  el("metaLine").textContent = last
+    ? `Ultimo ingresso: ${fmtDate(last.ts)} • ${fmtTime(last.ts)}`
+    : `Nessun ingresso registrato`;
+
+  el("historyCount").textContent = `${state.checkins.length}`;
+
+  const list = el("historyList");
+  list.innerHTML = "";
+
+  const items = state.checkins.slice(0, 30);
+  if (items.length === 0){
+    const li = document.createElement("li");
+    li.innerHTML = `<div>
+      <div class="when">Storico vuoto</div>
+      <div class="note">Registra il primo ingresso.</div>
+    </div>
+    <div class="right">—</div>`;
+    list.appendChild(li);
+    return;
+  }
+
+  for (const c of items){
+    const li = document.createElement("li");
+    const note = c.note?.trim();
+    li.innerHTML = `
+      <div>
+        <div class="when">${fmtDate(c.ts)}</div>
+        <div class="note">${note ? escapeHtml(note) : `${fmtTime(c.ts)}`}</div>
+      </div>
+      <div class="right">${fmtTime(c.ts)}</div>
+    `;
+    list.appendChild(li);
+  }
+
+  // disable buttons logically
+  el("undoBtn").disabled = state.checkins.length === 0;
+  el("checkinBtn").disabled = remaining() === 0;
+}
+
+function escapeHtml(s){
+  return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+
+/* =========================
+   Modal
+========================= */
+function openModal({title, text, bodyNode, actions}){
+  el("modalTitle").textContent = title || "";
+  el("modalText").textContent = text || "";
+  const body = el("modalBody");
+  body.innerHTML = "";
+  if (bodyNode) body.appendChild(bodyNode);
+
+  const act = el("modalActions");
+  act.innerHTML = "";
+  for (const a of actions || []){
+    const b = document.createElement("button");
+    b.textContent = a.label;
+    b.className = a.className || "ghost";
+    b.onclick = async () => {
+      if (a.onClick) await a.onClick();
+    };
+    act.appendChild(b);
+  }
+  el("modalBackdrop").classList.add("show");
+}
+function closeModal(){
+  el("modalBackdrop").classList.remove("show");
+}
+
+/* =========================
+   App init
+========================= */
+async function ensureDefaults(){
+  const init = await getSetting(db, "initialCredits");
+  if (typeof init !== "number"){
+    await setSetting(db, "initialCredits", 100);
+  }
+  const pin = await getSetting(db, "pinHash");
+  // pin can be null or string
+  if (pin !== null && typeof pin !== "string"){
+    await setSetting(db, "pinHash", null);
+  }
+}
+
+async function loadState(){
+  state.initialCredits = await getSetting(db, "initialCredits") ?? 100;
+  state.pinHash = await getSetting(db, "pinHash") ?? null;
+  state.checkins = await getAllCheckins(db);
+}
+
+async function boot(){
+  db = await openDB();
+  await ensureDefaults();
+  await loadState();
+
+  // Register service worker
+  if ("serviceWorker" in navigator){
+    try{
+      await navigator.serviceWorker.register("./sw.js");
+    }catch(_){}
+  }
+
+  // PIN gate (if set)
+  if (state.pinHash){
+    showLock();
+  } else {
+    showApp();
+  }
+}
+
+function showLock(){
+  el("lock").style.display = "flex";
+  el("app").style.display = "none";
+  el("pinInput").value = "";
+  el("pinInput").focus();
+}
+function showApp(){
+  el("lock").style.display = "none";
+  el("app").style.display = "block";
+  render();
+}
+
+async function unlockWithPin(){
+  const pin = el("pinInput").value.trim();
+  if (!pin) return showToast("Inserisci PIN");
+  const h = await sha256(pin);
+  if (h === state.pinHash){
+    showApp();
+    showToast("Sbloccato");
+  } else {
+    showToast("PIN errato");
+  }
+}
+
+/* =========================
+   Actions
+========================= */
+async function actionCheckin(){
+  if (remaining() <= 0){
+    showToast("Ingressi esauriti");
+    return;
+  }
+
+  // confirm + optional note
+  const wrap = document.createElement("div");
+  const field = document.createElement("div");
+  field.className = "field";
+  field.innerHTML = `
+    <label for="note">Nota (opzionale)</label>
+    <textarea id="note" placeholder="Es. allenamento gambe, cardio..."></textarea>
+  `;
+  wrap.appendChild(field);
+
+  openModal({
+    title: "Registra ingresso",
+    text: "Confermi l’ingresso? Verrà scalato 1 credito.",
+    bodyNode: wrap,
+    actions: [
+      { label: "Annulla", className: "ghost", onClick: () => closeModal() },
+      { label: "Conferma", className: "primary", onClick: async () => {
+          const note = wrap.querySelector("#note").value;
+          await addCheckin(db, note);
+          state.checkins = await getAllCheckins(db);
+          closeModal();
+          render();
+          showToast("Ingresso registrato");
+        }
+      }
+    ]
+  });
+}
+
+async function actionUndo(){
+  if (state.checkins.length === 0) return;
+  const last = state.checkins[0];
+
+  openModal({
+    title: "Annulla ultimo ingresso",
+    text: `Vuoi eliminare l’ingresso del ${fmtDate(last.ts)} alle ${fmtTime(last.ts)}?`,
+    actions: [
+      { label: "No", className: "ghost", onClick: () => closeModal() },
+      { label: "Sì, annulla", className: "danger", onClick: async () => {
+          await deleteCheckin(db, last.id);
+          state.checkins = await getAllCheckins(db);
+          closeModal();
+          render();
+          showToast("Ultimo ingresso annullato");
+        }
+      }
+    ]
+  });
+}
+
+async function actionExport(){
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    settings: {
+      initialCredits: state.initialCredits,
+      pinHash: state.pinHash // resta hash (non PIN in chiaro)
+    },
+    checkins: state.checkins
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `palestra-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("Backup esportato");
+}
+
+async function actionImport(file){
+  const text = await file.text();
+  let data;
+  try{
+    data = JSON.parse(text);
+  }catch{
+    showToast("File non valido");
+    return;
+  }
+  if (!data || !Array.isArray(data.checkins) || !data.settings){
+    showToast("Backup non riconosciuto");
+    return;
+  }
+
+  openModal({
+    title: "Import backup",
+    text: "Importare sovrascrive i dati attuali. Procedere?",
+    actions: [
+      { label: "Annulla", className: "ghost", onClick: () => closeModal() },
+      { label: "Importa", className: "primary", onClick: async () => {
+          // clear + restore
+          await clearAll(db);
+          await setSetting(db, "initialCredits", Number(data.settings.initialCredits ?? 100));
+          await setSetting(db, "pinHash", data.settings.pinHash ?? null);
+
+          // restore checkins
+          await new Promise(async (resolve, reject) => {
+            try{
+              const store = await tx(db, STORES.checkins, "readwrite");
+              for (const c of data.checkins){
+                if (!c?.id || !c?.ts) continue;
+                store.put({ id: String(c.id), ts: String(c.ts), note: String(c.note ?? "") });
+              }
+              store.transaction.oncomplete = () => resolve(true);
+              store.transaction.onerror = () => reject(store.transaction.error);
+            }catch(e){ reject(e); }
+          });
+
+          await loadState();
+          closeModal();
+          // if PIN is set, lock again
+          if (state.pinHash){
+            showLock();
+            showToast("Import completato. Inserisci PIN.");
+          } else {
+            render();
+            showToast("Import completato");
+          }
+        }
+      }
+    ]
+  });
+}
+
+async function actionSettings(){
+  const wrap = document.createElement("div");
+
+  const initField = document.createElement("div");
+  initField.className = "field";
+  initField.innerHTML = `
+    <label for="initCredits">Ingressi iniziali</label>
+    <input id="initCredits" inputmode="numeric" type="number" min="1" max="100000" value="${state.initialCredits}">
+  `;
+  wrap.appendChild(initField);
+
+  const pinField = document.createElement("div");
+  pinField.className = "field";
+  pinField.innerHTML = `
+    <label for="newPin">Imposta / Cambia PIN (opzionale)</label>
+    <input id="newPin" inputmode="numeric" type="password" placeholder="Lascia vuoto per non cambiare">
+  `;
+  wrap.appendChild(pinField);
+
+  const removePin = document.createElement("button");
+  removePin.className = "ghost";
+  removePin.textContent = "Rimuovi PIN";
+  removePin.onclick = async () => {
+    await setSetting(db, "pinHash", null);
+    state.pinHash = null;
+    showToast("PIN rimosso");
+    closeModal();
+    render();
+  };
+  wrap.appendChild(removePin);
+
+  openModal({
+    title: "Impostazioni",
+    text: "Modifica ingressi iniziali e/o PIN. Il saldo rimanente dipende dallo storico.",
+    bodyNode: wrap,
+    actions: [
+      { label: "Chiudi", className: "ghost", onClick: () => closeModal() },
+      { label: "Salva", className: "primary", onClick: async () => {
+          const initCredits = Number(wrap.querySelector("#initCredits").value);
+          if (!Number.isFinite(initCredits) || initCredits <= 0){
+            showToast("Valore ingressi non valido");
+            return;
+          }
+          await setSetting(db, "initialCredits", initCredits);
+          state.initialCredits = initCredits;
+
+          const newPin = wrap.querySelector("#newPin").value.trim();
+          if (newPin){
+            const h = await sha256(newPin);
+            await setSetting(db, "pinHash", h);
+            state.pinHash = h;
+          }
+
+          closeModal();
+          render();
+          showToast("Salvato");
+        }
+      }
+    ]
+  });
+}
+
+/* =========================
+   Lock reset
+========================= */
+async function resetAllFlow(){
+  openModal({
+    title: "Reset totale",
+    text: "Cancella TUTTI i dati (storico + impostazioni). Sei sicuro?",
+    actions: [
+      { label: "Annulla", className: "ghost", onClick: () => closeModal() },
+      { label: "Reset", className: "danger", onClick: async () => {
+          await clearAll(db);
+          await ensureDefaults();
+          await loadState();
+          closeModal();
+          showApp();
+          showToast("Reset completato");
+        }
+      }
+    ]
+  });
+}
+
+/* =========================
+   Wire UI
+========================= */
+el("checkinBtn").addEventListener("click", actionCheckin);
+el("undoBtn").addEventListener("click", actionUndo);
+el("backupBtn").addEventListener("click", actionExport);
+
+el("importBtn").addEventListener("click", () => el("importFile").click());
+el("importFile").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  await actionImport(file);
+});
+
+el("settingsBtn").addEventListener("click", actionSettings);
+el("modalBackdrop").addEventListener("click", (e) => {
+  if (e.target === el("modalBackdrop")) closeModal();
+});
+
+el("pinUnlockBtn").addEventListener("click", unlockWithPin);
+el("pinInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") unlockWithPin();
+});
+el("pinResetBtn").addEventListener("click", resetAllFlow);
+
+/* Hint install */
+(function(){
+  const hint = el("installHint");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  hint.textContent = isStandalone ? "Installata" : "Installabile";
+})();
+
+/* Kickoff */
+boot();
+</script>
+</body>
+</html>
